@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout - Banto Mart</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-green-50">
+<main class="p-6 max-w-4xl mx-auto"><h1 class="text-2xl font-bold text-green-800 mb-6">Checkout</h1><div id="list"></div><form id="f" class="bg-white p-6 rounded-2xl shadow"><h2 class="text-lg font-bold mb-4">Pilih Metode Pembayaran</h2><label class="block mb-2"><input type="radio" name="payment" value="transfer" required> Transfer Bank</label><label class="block mb-2"><input type="radio" name="payment" value="cod" required> COD (Bayar di Tempat)</label><label class="block mb-2"><input type="radio" name="payment" value="ewallet" required> E-Wallet (Dana / OVO / Gopay)</label><button class="w-full mt-2 bg-green-500 text-white py-2 rounded-lg">Bayar Sekarang</button></form></main>
+<script src="../assets/app.js"></script>
+<script>
+guard('user');
+const row = (c, extra = '') => { const p = product(c.product); return `<div class="bg-white rounded-2xl shadow p-4 flex flex-wrap items-center gap-4 mb-4"><img src="${img(p)}" alt="" class="w-20 h-20 object-contain"><div class="flex-1"><h2 class="font-semibold">${esc(p.name)}</h2><p class="text-sm text-gray-500">${rp(p.price)} × ${c.qty}</p>${extra}</div><b class="text-green-700">${rp(p.price * c.qty)}</b></div>`; };
+const rows = myCart();
+if (!rows.length) go('cart.html');
+$('list').innerHTML = rows.map(c => row(c)).join('') + `<p class="text-right font-bold text-lg mb-4">Total: ${rp(total(rows))}</p>`;
+$('f').onsubmit = e => {
+  e.preventDefault();
+  const payment = new FormData(e.target).get('payment');
+  const now = new Date().toLocaleString('id-ID');
+  rows.forEach(c => db.orders.push({id: nextId(db.orders), user: me.id, product: c.product, qty: c.qty, payment, status: 'completed', date: now, name: product(c.product).name, price: product(c.product).price, image: product(c.product).image}));
+  db.cart = db.cart.filter(x => x.user !== me.id);
+  if (save()) go('success.html');
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin - Banto Mart</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-green-50">
+<main class="p-6"><h1 class="text-2xl font-bold text-green-800 mb-6">Daftar Produk</h1><div class="bg-white p-6 rounded-2xl shadow overflow-x-auto"><table class="w-full text-left"><thead class="bg-green-200"><tr><th class="p-2">No</th><th class="p-2">Nama</th><th class="p-2">Kategori</th><th class="p-2">Harga</th><th class="p-2">Gambar</th><th class="p-2">Aksi</th></tr></thead><tbody id="rows"></tbody></table></div></main>
+<div id="m" class="hidden fixed inset-0 z-50 bg-black bg-opacity-40 flex items-center justify-center p-4"><div class="bg-white p-6 rounded-2xl w-96 text-center"><h2 id="t" class="text-xl font-bold mb-4"></h2><form id="f"><input id="n" placeholder="Nama Produk" required class="w-full border p-2 mb-3 rounded-lg"><select id="c" required class="w-full border p-2 mb-3 rounded-lg"><option value="">Pilih Kategori</option><option>Jaket</option><option>Celana</option><option>Baju</option><option>Sepatu</option></select><input id="h" type="number" min="1" placeholder="Harga (Rp)" required class="w-full border p-2 mb-3 rounded-lg"><input id="g" type="file" accept="image/*" class="w-full border p-2 mb-3 rounded-lg"><button class="w-full bg-green-500 text-white py-2 rounded-lg">Simpan</button></form><button type="button" onclick="$('m').classList.add('hidden')" class="mt-3 w-full bg-gray-300 py-2 rounded">Batal</button></div></div>
+<script src="../assets/app.js"></script>
+<script>
+guard('admin');
+let editing = null;
+function render() {
+  $('rows').innerHTML = [...db.products].reverse().map((p, i) => `<tr class="border-t"><td class="p-2">${i + 1}</td><td class="p-2">${esc(p.name)}</td><td class="p-2">${p.category}</td><td class="p-2">${rp(p.price)}</td><td class="p-2"><img src="${img(p)}" alt="" class="h-16"></td><td class="p-2"><button onclick="openForm(${p.id})" class="bg-yellow-500 px-3 py-1 rounded text-white mr-2">Edit</button><button onclick="hapus(${p.id})" class="bg-red-400 px-3 py-1 rounded text-white">Hapus</button></td></tr>`).join('');
+}
+function openForm(id) {
+  editing = product(id) || null;
+  $('f').reset();
+  $('t').textContent = editing ? 'Edit Produk' : 'Tambah Produk';
+  if (editing) { $('n').value = editing.name; $('c').value = editing.category; $('h').value = editing.price; }
+  $('g').required = !editing;
+  $('m').classList.remove('hidden');
+}
+function hapus(id) {
+  if (!confirm('Yakin hapus produk?')) return;
+  db.products = db.products.filter(p => p.id !== id);
+  db.cart = db.cart.filter(c => c.product !== id);
+  save(); render();
+}
+// gambar diperkecil agar muat di localStorage
+async function shrink(file) {
+  const bmp = await createImageBitmap(file);
+  const s = Math.min(1, 500 / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement('canvas');
+  cv.width = bmp.width * s; cv.height = bmp.height * s;
+  cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+  return cv.toDataURL('image/jpeg', 0.8);
+}
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  const data = {name: $('n').value.trim(), category: $('c').value, price: Number($('h').value)};
+  if ($('g').files[0]) data.image = await shrink($('g').files[0]);
+  if (editing) Object.assign(editing, data); else db.products.push({id: nextId(db.products), ...data});
+  if (save()) { $('m').classList.add('hidden'); render(); }
+};
+render();
+</script>
+</body>
+</html>

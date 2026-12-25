@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riwayat Pesanan - Banto Mart</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-green-50">
+<main class="p-6 max-w-4xl mx-auto"><h1 class="text-2xl font-bold text-green-800 mb-6">Riwayat Pesanan</h1><div id="list"></div></main>
+<script src="../assets/app.js"></script>
+<script>
+guard('user');
+const empty = text => `<div class="text-center py-20"><h2 class="text-2xl font-bold text-gray-500 mb-4">${text}</h2><a href="dashboard.html" class="bg-green-500 text-white px-6 py-2 rounded-lg">Belanja Sekarang</a></div>`;
+$('list').innerHTML = db.orders.filter(o => o.user === me.id).reverse().map(o => `<div class="bg-white rounded-2xl shadow p-4 flex items-center gap-4 mb-4"><img src="${img(o)}" alt="" class="w-20 h-20 object-contain"><div class="flex-1"><h2 class="font-semibold">${esc(o.name)}</h2><p class="text-sm text-gray-500">Qty: ${o.qty}<br>Pembayaran: ${o.payment}<br>Status: <b class="text-green-600">${o.status}</b><br>${o.date}</p></div><b class="text-green-700">${rp(o.price * o.qty)}</b></div>`).join('') || empty('📦 Belum Ada Pesanan');
+</script>
+</body>
+</html>

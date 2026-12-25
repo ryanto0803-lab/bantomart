@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keranjang - Banto Mart</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-green-50">
+<main class="p-6 max-w-4xl mx-auto"><h1 class="text-2xl font-bold text-green-800 mb-6">Keranjang</h1><div id="list"></div></main>
+<script src="../assets/app.js"></script>
+<script>
+guard('user');
+const row = (c, extra = '') => { const p = product(c.product); return `<div class="bg-white rounded-2xl shadow p-4 flex flex-wrap items-center gap-4 mb-4"><img src="${img(p)}" alt="" class="w-20 h-20 object-contain"><div class="flex-1"><h2 class="font-semibold">${esc(p.name)}</h2><p class="text-sm text-gray-500">${rp(p.price)} × ${c.qty}</p>${extra}</div><b class="text-green-700">${rp(p.price * c.qty)}</b></div>`; };
+const empty = text => `<div class="text-center py-20"><h2 class="text-2xl font-bold text-gray-500 mb-4">${text}</h2><a href="dashboard.html" class="bg-green-500 text-white px-6 py-2 rounded-lg">Belanja Sekarang</a></div>`;
+function change(id, delta) {
+  const c = db.cart.find(x => x.id === id);
+  c.qty += delta;
+  if (c.qty <= 0) db.cart = db.cart.filter(x => x !== c);
+  save(); render();
+}
+function remove(id) {
+  if (confirm('Hapus produk ini?')) { db.cart = db.cart.filter(x => x.id !== id); save(); render(); }
+}
+function clearCart() {
+  if (confirm('Yakin hapus semua produk di keranjang?')) { db.cart = db.cart.filter(x => x.user !== me.id); save(); render(); }
+}
+function render() {
+  const rows = myCart();
+  $('list').innerHTML = !rows.length ? empty('🛒 Keranjang Kosong') : rows.map(c => row(c, `<div class="flex gap-3 mt-2"><button onclick="change(${c.id},-1)" class="bg-gray-300 px-3 rounded">-</button><b>${c.qty}</b><button onclick="change(${c.id},1)" class="bg-green-300 px-3 rounded">+</button><button onclick="remove(${c.id})" class="text-red-500 text-sm">Hapus</button></div>`)).join('') + `<div class="bg-white p-6 rounded-2xl shadow max-w-md ml-auto"><div class="flex justify-between text-lg font-bold"><span>Total</span><span class="text-green-700">${rp(total(rows))}</span></div><div class="flex justify-between mt-4"><button onclick="clearCart()" class="bg-red-500 text-white px-4 py-2 rounded-lg">Hapus Semua</button><a href="checkout.html" class="bg-green-500 text-white px-6 py-2 rounded-lg">Checkout</a></div></div>`;
+}
+render();
+</script>
+</body>
+</html>

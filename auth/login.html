@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login - Banto Mart</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-green-50">
+<div class="min-h-screen flex items-center justify-center p-4">
+<form id="f" class="bg-white p-8 rounded-2xl shadow-lg w-80">
+<h2 class="text-2xl font-bold text-green-700 text-center mb-6">Login</h2>
+<input id="u" placeholder="Username" required class="w-full border p-2 mb-3 rounded-lg">
+<input id="p" type="password" placeholder="Password" required class="w-full border p-2 mb-3 rounded-lg">
+<button class="bg-green-500 text-white w-full py-2 rounded-lg">Login</button>
+<p class="text-center text-sm mt-4">Belum punya akun? <a href="register.html" class="text-green-600">Register</a></p>
+</form></div>
+<script src="../assets/app.js"></script>
+<script>
+$('f').onsubmit = e => {
+  e.preventDefault();
+  const user = db.users.find(u => u.username === $('u').value.trim() && u.password === $('p').value);
+  if (!user) return alert('Login gagal');
+  save(); localStorage.setItem('bantomart_user', user.id);
+  go(user.role === 'admin' ? '../admin/admin.html' : '../user/dashboard.html');
+};
+</script>
+</body>
+</html>
